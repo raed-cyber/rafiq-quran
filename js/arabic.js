@@ -57,15 +57,21 @@ const FREE_SUB = new Set(['\u0648\u0627', '\u0627\u0648', '\u064A\u0627', '\u062
 export function wdist(a, b) {
   const m = a.length, n = b.length;
   const D = [];
-  for (let i = 0; i <= m; i++) { D.push(new Array(n + 1).fill(0)); }
-  const dc = c => (c === '\u0627' ? 0 : 1);
-  for (let i = 1; i <= m; i++) D[i][0] = D[i - 1][0] + dc(a[i - 1]);
-  for (let j = 1; j <= n; j++) D[0][j] = D[0][j - 1] + dc(b[j - 1]);
+  for (let i = 0; i <= m; i++) D.push(new Array(n + 1).fill(0));
+  // free deletions: an alef, or the doubled lam of "الّ" written once in Uthmani (ٱلَّيْل / الليل).
+  // Allah / ilah stay distinct.
+  const allah = /^[وفب]?(ال)?ل?له$|^[وفبل]?لله$/;
+  const strict = allah.test(a) || allah.test(b);
+  const dc = (s, i) => (s[i] === '\u0627' ? 0 : !strict && s[i] === '\u0644' && /\u0627\u0644\u0644/.test(s.slice(Math.max(0, i - 2), i + 2)) ? 0 : 1);
+  for (let i = 1; i <= m; i++) D[i][0] = D[i - 1][0] + dc(a, i - 1);
+  for (let j = 1; j <= n; j++) D[0][j] = D[0][j - 1] + dc(b, j - 1);
   for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
     const x = a[i - 1], y = b[j - 1];
     let sc = x === y || FREE_SUB.has(x + y) ? 0 : 1;
     if (sc && i === m && j === n && ((x === '\u062A' && y === '\u0647') || (x === '\u0647' && y === '\u062A'))) sc = 0;
-    D[i][j] = Math.min(D[i - 1][j] + dc(x), D[i][j - 1] + dc(y), D[i - 1][j - 1] + sc);
+    let v = Math.min(D[i - 1][j] + dc(a, i - 1), D[i][j - 1] + dc(b, j - 1), D[i - 1][j - 1] + sc);
+    if (i > 1 && j > 1 && x === b[j - 2] && a[i - 2] === y) v = Math.min(v, D[i - 2][j - 2] + 1); // adjacent swap
+    D[i][j] = v;
   }
   return D[m][n];
 }

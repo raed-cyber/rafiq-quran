@@ -24,7 +24,44 @@ export class Session {
   }
   result(live = true) {
     const segs = this.segs.map(s => ({ text: s.text || '', weak: s.weak }));
-    return { ...judge(this.ref, segs, hypWords, live), segs: this.segs };
+    const r = { ...judge(this.ref, segs, hypWords, live), segs: this.segs };
+    if (!live) this.#agree(r);
+    return r;
+  }
+  // Confidence by agreement: a mistake is confirmed only if the second, independent
+  // reading of the same audio (re-analysis) does not contradict it.
+  #agree(r) {
+    // re-judge with each segment's alternative reading; a mistake stays confirmed only
+    // if the alternative reading also shows it as a mistake at the same place
+    const alts = new Map();
+    const altResult = sid => {
+      if (!alts.has(sid)) {
+        const segs = this.segs.map((s, k) => ({ text: k === sid ? s.alt : s.text || '', weak: s.weak }));
+        alts.set(sid, judge(this.ref, segs, hypWords, false));
+      }
+      return alts.get(sid);
+    };
+    let changed = false;
+    r.words.forEach((w, k) => {
+      if (w.st !== 'err') return;
+      const o = r.al.ops[k];
+      const segIds = new Set();
+      if (o.hj.length) o.hj.forEach(q => segIds.add(r.hyp[q].seg));
+      else {
+        for (let q = k - 1; q >= 0; q--) if (r.al.ops[q].hj.length) { segIds.add(r.hyp[r.al.ops[q].hj.at(-1)].seg); break; }
+        for (let q = k + 1; q < r.words.length; q++) if (r.al.ops[q].hj.length) { segIds.add(r.hyp[r.al.ops[q].hj[0]].seg); break; }
+      }
+      for (const sid of segIds) {
+        if (this.segs[sid]?.alt == null) continue;
+        const st2 = altResult(sid).words[k].st;
+        if (st2 === 'ok' || st2 === 'unclear') { r.words[k] = { st: 'unclear', heard: w.heard, why: 'disagree' }; changed = true; break; }
+      }
+    });
+    if (changed) {
+      const c = { ok: 0, unclear: 0, err: 0, notread: 0, pend: 0 };
+      r.words.forEach(x => c[x.st]++);
+      r.counts = c; r.reached = c.ok + c.unclear + c.err; r.score = r.reached ? Math.round((c.ok / r.reached) * 100) : 0;
+    }
   }
   pending() { return this.segs.filter(s => s.text === null).length; }
   async finish({ reanalyze = true, budgetSec = 120 } = {}) {
@@ -51,6 +88,13 @@ export class Session {
       }
     });
     this.segs.forEach((s, k) => { if (s.weak) bad.add(k); });
+    // words before the first / after the last heard word: the edge segment may have dropped them
+    const heardIdx = res.words.map((w, k) => (res.al.ops[k].hj.length ? k : -1)).filter(k => k >= 0);
+    if (heardIdx.length) {
+      if (heardIdx[0] > 0) bad.add(res.hyp[res.al.ops[heardIdx[0]].hj[0]].seg);
+      const lk = heardIdx.at(-1);
+      if (lk < res.words.length - 1) bad.add(res.hyp[res.al.ops[lk].hj.at(-1)].seg);
+    }
     for (const k of [...bad].sort((a, b) => a - b)) {
       const s = this.segs[k];
       const dur = s.end - s.start;
@@ -63,7 +107,8 @@ export class Session {
       const old = s.text; s.text = merged;
       const after = this.result(false).counts;
       const better = after.ok > before.ok || (after.ok === before.ok && after.err + after.unclear < before.err + before.unclear);
-      if (better) { s.re = true; s.weak = isWeak(s); } else s.text = old;
+      s.re = true;
+      if (better) { s.alt = old; s.weak = isWeak(s); } else { s.text = old; s.alt = merged; }
     }
     return this.result(false);
   }

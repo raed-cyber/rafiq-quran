@@ -10,7 +10,7 @@ const FRAME = 480;                    // 30 ms
 export class Segmenter {
   constructor(onSegment, opt = {}) {
     this.onSegment = onSegment;
-    this.o = { pauseMs: 650, minSpeechMs: 250, maxSegMs: 20000, preMs: 300, postMs: 250, startDb: 11, keepDb: 6, floorDb: -58, ...opt };
+    this.o = { pauseMs: 450, minSpeechMs: 250, maxSegMs: 12000, preMs: 300, postMs: 250, startDb: 11, keepDb: 6, floorDb: -58, ...opt };
     this.buf = new Float32Array(0);   // unconsumed samples
     this.frames = [];                 // frames of the open segment: {db, data}
     this.pre = [];                    // rolling pre-roll frames

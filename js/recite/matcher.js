@@ -43,10 +43,15 @@ export function align(ref, hyp, live = false) {
         const s = simRef(r, cat);
         if (s >= OK) { const c = D[(i - 1) * W + j - k] + pc(s) + 0.05 * (k - 1); if (c < best) { best = c; bt = 4; bk = k; } }
       }
-      // two reference words heard as one (idgham across the boundary: "من ربهم" → "مربهم")
+      // two reference words heard as 1–3 pieces with a shifted boundary
+      // ("من ربهم" → "مربهم", "اياك نعبد" → "ايا كان عبد")
       if (i > 1) {
-        const s = pair(ref[i - 2].n, r.n, hyp[j - 1].w);
-        if (s >= OK) { const c = D[(i - 2) * W + j - 1] + pc(s) + 0.05; if (c < best) { best = c; bt = 5; } }
+        let hc = '';
+        for (let k = 1; k <= 3 && j - k >= 0; k++) {
+          hc = hyp[j - k].w + hc;
+          const s = pair(ref[i - 2].n, r.n, hc);
+          if (s >= OK) { const c = D[(i - 2) * W + j - k] + 0.05 * k; if (c < best) { best = c; bt = 5; bk = k; } }
+        }
       }
       D[i * W + j] = best; B[i * W + j] = bt; K[i * W + j] = bk;
     }
@@ -60,7 +65,7 @@ export function align(ref, hyp, live = false) {
     const bt = i === 0 ? 2 : j === 0 ? 1 : B[i * W + j];
     if (bt === 3) { const s = simRef(ref[i - 1], hyp[j - 1].w); ops[i - 1] = { op: s >= OK ? 'match' : 'sub', hj: [j - 1], s, heard: hyp[j - 1].w }; i--; j--; }
     else if (bt === 4) { const k = K[i * W + j], hj = []; for (let q = j - k; q < j; q++) hj.push(q); const heard = hj.map(q => hyp[q].w).join(' '); ops[i - 1] = { op: 'match', hj, s: simRef(ref[i - 1], hj.map(q => hyp[q].w).join('')), heard }; i--; j -= k; }
-    else if (bt === 5) { const s = pair(ref[i - 2].n, ref[i - 1].n, hyp[j - 1].w); ops[i - 1] = { op: 'match', hj: [j - 1], s, heard: hyp[j - 1].w }; ops[i - 2] = { op: 'match', hj: [j - 1], s, heard: hyp[j - 1].w }; i -= 2; j--; }
+    else if (bt === 5) { const k = K[i * W + j], hj = []; for (let q = j - k; q < j; q++) hj.push(q); const heard = hj.map(q => hyp[q].w).join(' '); ops[i - 1] = { op: 'match', hj, s: 1, heard }; ops[i - 2] = { op: 'match', hj, s: 1, heard }; i -= 2; j -= k; }
     else if (bt === 1) { ops[i - 1] = { op: 'del', hj: [], s: 0, heard: '' }; i--; }
     else { extra.push(j - 1); j--; }
   }

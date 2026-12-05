@@ -5,7 +5,7 @@ on:
     paths: ['tests/browser/**', 'js/asr/**', 'js/views/recite.js']
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions: { contents: write }
     steps:
