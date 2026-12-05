@@ -17,8 +17,9 @@ async function wav(name, list, reciter = 'Alafasy_128kbps') {
   }
   // 1.5 s of silence first (lets the page start), ayahs back to back, 3 s of silence at the end
   const inputs = files.flatMap(f => ['-i', f]);
-  const filt = `anullsrc=r=48000:cl=mono:d=1.5[s0];anullsrc=r=48000:cl=mono:d=3[s1];[s0]${files.map((_, i) => `[${i}:a]`).join('')}[s1]concat=n=${files.length + 2}:v=0:a=1[o]`;
-  execFileSync('ffmpeg', ['-y', '-v', 'error', ...inputs, '-filter_complex', filt.replace(/\[(\d+):a\]/g, (m, i) => `[${i}:a]`), '-map', '[o]', '-ar', '48000', '-ac', '1', `audio/${name}.wav`]);
+  const norm = files.map((_, i) => `[${i}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=mono[a${i}]`).join(';');
+  const filt = `${norm};anullsrc=r=48000:cl=mono:d=1.5,aformat=sample_fmts=fltp[s0];anullsrc=r=48000:cl=mono:d=3,aformat=sample_fmts=fltp[s1];[s0]${files.map((_, i) => `[a${i}]`).join('')}[s1]concat=n=${files.length + 2}:v=0:a=1[o]`;
+  execFileSync('ffmpeg', ['-y', '-v', 'error', ...inputs, '-filter_complex', filt, '-map', '[o]', '-ar', '48000', '-ac', '1', `audio/${name}.wav`]);
   const dur = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', `audio/${name}.wav`]).toString());
   return { file: `audio/${name}.wav`, dur };
 }
