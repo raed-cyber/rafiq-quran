@@ -79,12 +79,19 @@ for (const mk of only) {
       db.cases[c.id] = { dur: x.length / SR, segs: segs.map(s => ({ start: +s.start.toFixed(2), end: +s.end.toFixed(2), speech: +s.speech.toFixed(2), forced: s.forced })) };
     }
     const segs = audioCache.get(c.id);
-    const rec = (db.cases[c.id].models ??= {})[mk] = { full: [], halves: [] };
+    const rec = (db.cases[c.id].models ??= {})[mk] = { full: [], halves: [], joins: [] };
     for (const s of segs) {
       const t = Date.now();
       rec.full.push(await run(s.audio));
       if (s.end - s.start >= 1.6) { const [a, b] = splitHalf(s.audio); rec.halves.push([await run(a), await run(b)]); } else rec.halves.push(null);
       procMs += Date.now() - t; audioSec += s.audio.length / SR;
+    }
+    // neighbouring segments read together (re-analysis of words cut by a pause)
+    for (let k = 0; k + 1 < segs.length; k++) {
+      const A = segs[k], B = segs[k + 1];
+      if (B.start - A.end > 1.2 || B.end - A.start > 22) { rec.joins.push(null); continue; }
+      const y = new Float32Array(A.audio.length + B.audio.length); y.set(A.audio); y.set(B.audio, A.audio.length);
+      rec.joins.push(await run(y));
     }
     console.log(mk, c.id, segs.length, 'segments');
   }

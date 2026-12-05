@@ -47,8 +47,9 @@ async function after(c, rec, meta, reanalyze) {
   const byId = new Map();
   const ses = new Session({
     ref,
-    transcribe: async a => (a.part ? (rec.halves[a.k]?.[a.part === 'a' ? 0 : 1] ?? '') : rec.full[a.k]),
-    split: a => [{ k: a.k, part: 'a' }, { k: a.k, part: 'b' }]
+    transcribe: async a => (a.join != null ? (rec.joins?.[a.join] ?? '') : a.part ? (rec.halves[a.k]?.[a.part === 'a' ? 0 : 1] ?? '') : rec.full[a.k]),
+    split: a => [{ k: a.k, part: 'a' }, { k: a.k, part: 'b' }],
+    join: (a, b) => ({ join: a.k })
   });
   meta.segs.forEach((s, k) => { const seg = { id: k, start: s.start, end: s.end, speech: s.speech, audio: { k } }; byId.set(k, seg); ses.add(seg); });
   const res = await ses.finish({ reanalyze, budgetSec: 1e9 });

@@ -7,8 +7,8 @@ import { judge, dedupeLoops } from './matcher.js';
 import { splitHalf } from './segmenter.js';
 
 export class Session {
-  constructor({ ref, transcribe, onUpdate = () => {}, split = splitHalf }) {
-    this.ref = ref; this.transcribe = transcribe; this.onUpdate = onUpdate; this.split = split;
+  constructor({ ref, transcribe, onUpdate = () => {}, split = splitHalf, join = joinAudio }) {
+    this.ref = ref; this.transcribe = transcribe; this.onUpdate = onUpdate; this.split = split; this.join = join;
     this.segs = []; this.queue = Promise.resolve(); this.closed = false;
   }
   add(seg) {
@@ -120,6 +120,8 @@ export function joinHalves(a, b) {
   if (A.length && B.length && norm(A.at(-1)) === norm(B[0])) B.shift();
   return [...A, ...B].join(' ');
 }
+
+function joinAudio(a, b) { const y = new Float32Array(a.length + b.length); y.set(a); y.set(b, a.length); return y; }
 
 // A segment is "weak" when the recognizer returned far less text than the
 // amount of speech suggests (recitation is rarely slower than ~0.35 words/s).
