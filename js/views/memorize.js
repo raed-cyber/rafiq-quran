@@ -4,7 +4,7 @@ import * as store from '../store.js';
 import { getSurah } from '../data.js';
 import { norm } from '../arabic.js';
 import { player } from '../audio.js';
-import { surahOptions, ayahOptions, surahById } from './common.js';
+import { surahOptions, ayahOptions, surahById, showSimilar } from './common.js';
 
 const TARGET = 5;
 let saved = null;
@@ -28,7 +28,7 @@ export default async function memorize(root, p, app) {
     </div></div>
     <div class="stage">
       <div class="card">
-        <div class="row"><span class="pill gold" id="pos"></span><span class="spacer"></span><button class="btn" id="la">${ICON.play}${esc(t('listenAyah'))}</button></div>
+        <div class="row"><span class="pill gold" id="pos"></span><span class="spacer"></span><button class="btn" id="sm">${esc(t('similarTitle'))}</button><button class="btn" id="la">${ICON.play}${esc(t('listenAyah'))}</button></div>
         <div id="ay" class="qtext" dir="rtl" lang="ar" style="margin:18px 0;min-height:120px;text-align:center"></div>
         <div class="row" style="justify-content:space-between">
           <button class="btn" id="pv">${ICON.next}${esc(t('prevAyah'))}</button>
@@ -87,6 +87,7 @@ export default async function memorize(root, p, app) {
   $('#bd', root).onclick = () => { store.update(() => store.setMem(sel.s, cur, 1)); level = 0; reps = 0; draw(); };
   $('#mp', root).onclick = e => { const i = e.target.closest('[data-a]'); if (i) go(+i.dataset.a); };
   $('#la', root).onclick = () => player.play({ s: sel.s, from: cur, to: cur, rec: store.get().settings.reciter, speed: store.get().settings.speed, repeat: 1 }).catch(() => toast(t('audioBlocked'), 7000));
+  $('#sm', root).onclick = () => showSimilar(idx, sel.s, cur, (s2, a2) => app.go('mushaf', { s: s2, a: a2 }));
   $('#ts', root).onclick = () => app.go('recite', { s: sel.s, from: sel.from, to: sel.to });
   $('#ss', root).onchange = async e => { sel.s = +e.target.value; d = await getSurah(sel.s); sel.from = 1; sel.to = 0; fix(); fillSel(); go(sel.from); };
   $('#fa', root).onchange = e => { sel.from = +e.target.value; sel.to = 0; fix(); fillSel(); go(sel.from); };

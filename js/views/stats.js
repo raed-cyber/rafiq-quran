@@ -35,7 +35,7 @@ export default function stats(root, _p, app) {
     </section>
     <section class="card" style="margin-top:16px">
       <h2>${esc(t('sessions'))}</h2>
-      ${sess.length ? `<table class="stack"><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('range'))}</th><th>${esc(t('score'))}</th><th>${esc(t('mistakes'))}</th></tr></thead><tbody>${sess.slice(0, 20).map(x => `<tr><td>${esc(dt(x.t))}</td><td>${esc(surahById(idx, x.s).name)} ${fmtNum(x.from, L)}–${fmtNum(x.to, L)}</td><td class="n">${fmtNum(x.score, L)}%</td><td class="n">${fmtNum(x.bad + x.miss, L)}</td></tr>`).join('')}</tbody></table>` : `<p class="empty">${esc(t('noSessions'))}</p>`}
+      ${sess.length ? `<table class="stack"><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('range'))}</th><th>${esc(t('score'))}</th><th>${esc(t('mistakes'))}</th></tr></thead><tbody>${sess.slice(0, 20).map(x => `<tr><td>${esc(dt(x.t))}</td><td>${esc(surahById(idx, x.s).name)} ${fmtNum(x.from, L)}–${fmtNum(x.to, L)}</td><td class="n">${fmtNum(x.score, L)}%</td><td class="n">${fmtNum(x.err ?? ((x.bad || 0) + (x.miss || 0)), L)}</td></tr>`).join('')}</tbody></table>` : `<p class="empty">${esc(t('noSessions'))}</p>`}
     </section>
     <section class="grid g2" style="margin-top:16px">
       <div class="card"><h2>${esc(t('pastMistakes'))}</h2>

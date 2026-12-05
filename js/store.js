@@ -5,7 +5,7 @@ import { dayKey, addDays } from './ui.js';
 const KEY = 'rq-state-v1';
 const fresh = () => ({
   v: 1, updated: 0,
-  settings: { goal: 10, qsize: 30, trans: false, verseMode: false, reciter: 'Alafasy_128kbps', speed: 1, night: false },
+  settings: { goal: 10, qsize: 30, trans: false, verseMode: false, reciter: 'Alafasy_128kbps', speed: 1, },
   last: null,            // {s, a, t}
   daily: {},             // day -> {ayahs, secs, recites}
   seen: { day: '', keys: [] }, // ayahs counted as read today

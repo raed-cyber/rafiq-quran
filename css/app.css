@@ -8,10 +8,9 @@ LAYOUT: sticky top bar (bottom bar on phones), single column views up to 1100px,
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f8f5,#0b1612);--leaf:light-dark(#ffffff,#10201a);--ink:light-dark(#13231c,#e8efe9);--mute:light-dark(#5d6f66,#9db2a7);
 --green:light-dark(#0f3d2e,#1c5a44);--green2:light-dark(#165c43,#2f8a66);--soft:light-dark(#e7f0eb,#16302a);--line:light-dark(#dfe7e2,#22382f);
---gold:#c29a3e;--goldsoft:light-dark(#f6edd8,#33301f);--ok:light-dark(#18794e,#4cc58a);--bad:light-dark(#c2412d,#ff8a72);--miss:light-dark(#a26a00,#f0c060);
+--gold:#c29a3e;--goldsoft:light-dark(#f6edd8,#33301f);--ok:light-dark(#18794e,#4cc58a);--bad:light-dark(#c2412d,#ff8a72);--miss:light-dark(#a26a00,#f0c060);--unc:light-dark(#3b6ea8,#8fb8ff);
 --r:16px;--qsize:30px;--shadow:0 1px 2px rgb(0 0 0/.04),0 8px 24px rgb(15 61 46/.07)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root.night{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;scroll-padding-bottom:90px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
@@ -139,6 +138,13 @@ mark{background:var(--goldsoft);color:inherit;border-radius:4px}
 .w.hid.hint{color:var(--mute)}
 .w.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ink)}
 .w.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad);cursor:pointer;text-decoration:underline wavy var(--bad) 1px}
+.w.unc{background:color-mix(in srgb,var(--unc) 16%,transparent);color:var(--unc);cursor:pointer;text-decoration:underline dotted var(--unc) 1.5px}
+.w.nr{color:var(--mute);opacity:.55}
+.ctx{font-family:"Amiri Quran",serif;color:var(--mute);opacity:.6;font-size:calc(var(--qsize)*.7);min-height:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;border-radius:99px;padding:0 12px;border:1px solid var(--line);background:var(--leaf);cursor:pointer;font-family:"Amiri Quran",serif;font-size:18px}
+.chip small{font-family:"IBM Plex Sans Arabic",sans-serif;font-size:11px;color:var(--mute)}
+.chip.e{border-color:var(--bad);color:var(--bad)}.chip.u{border-color:var(--unc);color:var(--unc)}
 .w.miss{background:color-mix(in srgb,var(--miss) 18%,transparent);color:var(--miss);cursor:pointer;text-decoration:underline dotted}
 .w.cur{box-shadow:inset 0 -2px 0 var(--gold)}
 .heard{min-height:60px;font-size:18px;padding:10px;border-radius:12px;background:var(--soft)}
@@ -177,3 +183,14 @@ td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mast{display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:4px}
 .mast i{aspect-ratio:1;border-radius:6px;background:var(--soft);display:grid;place-items:center;font-size:10px;font-style:normal;color:var(--mute)}
 .mast i.m1{background:color-mix(in srgb,var(--gold) 35%,var(--soft))}.mast i.m2{background:color-mix(in srgb,var(--ok) 45%,var(--soft));color:var(--ink)}.mast i.m3{background:var(--ok);color:#fff}
+
+/* shared wird */
+.streak{font-size:clamp(56px,10vw,88px);font-weight:700;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.code{font:700 22px/1 ui-monospace,monospace;letter-spacing:.12em;padding:10px 14px;border:1px dashed var(--gold);border-radius:10px;background:var(--goldsoft)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
+.cal i{aspect-ratio:1;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--mute)}
+.cal i.k{background:var(--ok);color:#fff}.cal i.k.mu{background:var(--gold);color:#1d1606}.cal i.h{background:color-mix(in srgb,var(--unc) 35%,var(--soft));color:var(--ink)}
+.cal i.td{outline:2px solid var(--gold);outline-offset:1px}
+.sim{border-inline-start:3px solid var(--gold);padding:6px 10px;margin:8px 0}
+.sim .q{font-family:"Amiri Quran",serif;font-size:21px;line-height:2}
+.sim del{color:var(--bad);text-decoration:none;background:color-mix(in srgb,var(--bad) 12%,transparent);border-radius:4px}

@@ -1,4 +1,5 @@
-import { $, esc, fmtNum, openModal, closeModal, toast } from '../ui.js';
+import { $, esc, fmtNum, openModal, closeModal, toast, dayKey, addDays } from '../ui.js';
+import * as social from '../social.js';
 import { t, getLang } from '../i18n.js';
 import * as store from '../store.js';
 import { getSurah } from '../data.js';
@@ -55,6 +56,12 @@ export default async function home(root, _p, app) {
     </div>
   </section>
 
+  <section class="grid g2" style="margin-top:16px">
+    <div class="card" id="planCard">${planHtml(S, L)}</div>
+    <div class="card"><h2>${esc(t('weakTitle'))}</h2><p class="small muted">${esc(t('weakSub'))}</p>${weakHtml(S, idx, L)}</div>
+  </section>
+  <section id="pactCard"></section>
+
   <section class="card" style="margin-top:16px">
     <h2>${esc(t('shortcuts'))}</h2>
     <div class="short">
@@ -67,8 +74,53 @@ export default async function home(root, _p, app) {
 
   $('#contBtn').onclick = e => { e.preventDefault(); app.go('mushaf', last ? { s: last.s, a: last.a } : { s: 1, a: 1 }); };
   root.querySelectorAll('[data-rev]').forEach(b => b.onclick = () => { const [s, f, to] = b.dataset.rev.split(':').map(Number); app.go('recite', { s, from: f, to }); });
-  $('#goalBtn').onclick = () => openModal(`<h2>${esc(t('editGoal'))}</h2><form id="gf" class="grid"><label class="f">${esc(t('goalLabel'))}<input id="gv" type="number" min="1" max="1000" value="${goal}" required></label><div class="row"><button class="btn pri">${esc(t('save'))}</button></div></form>`, m => {
+  const goalModal = () => openModal(`<h2>${esc(t('editGoal'))}</h2><form id="gf" class="grid"><label class="f">${esc(t('goalLabel'))}<input id="gv" type="number" min="1" max="1000" value="${goal}" required></label><div class="row"><button class="btn pri">${esc(t('save'))}</button></div></form>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>${esc(t('planTitle'))}</h3>
+    <form id="pf" class="row"><label class="f" style="flex:1">${esc(t('planDays'))}<input id="pd" type="number" min="7" max="3650" value="${S.settings.plan?.days || 30}" required></label><button class="btn gold">${esc(t('planSet'))}</button></form>
+    ${S.settings.plan ? `<button class="btn danger" id="pc" style="margin-top:10px">${esc(t('planClear'))}</button>` : ''}`, m => {
     $('#gf', m).onsubmit = e => { e.preventDefault(); const v = Math.max(1, Math.min(1000, Number($('#gv', m).value) || 10)); store.update(s => { s.settings.goal = v; }); closeModal(); toast('✓'); app.rerender(); };
+    $('#pf', m).onsubmit = e => { e.preventDefault(); const days = Math.max(7, Math.min(3650, Number($('#pd', m).value) || 30)); store.update(s => { s.settings.plan = { start: dayKey(), days }; s.settings.goal = Math.ceil(6236 / days); }); closeModal(); app.rerender(); };
+    $('#pc', m)?.addEventListener('click', () => { store.update(s => { delete s.settings.plan; }); closeModal(); app.rerender(); });
   });
+  $('#goalBtn').onclick = goalModal;
+  $('#planBtn')?.addEventListener('click', goalModal);
+  root.querySelectorAll('[data-weak]').forEach(b => b.onclick = () => { const [s, a] = b.dataset.weak.split(':').map(Number); app.go('recite', { s, from: a, to: a }); });
+  pactCard(root, L);
   if (ls) getSurah(last.s).then(d => { const el = $('#lastAyah'); const v = d.verses[last.a - 1]; if (el && v) el.textContent = v.text; }).catch(() => {});
+}
+
+function planHtml(S, L) {
+  const p = S.settings.plan;
+  if (!p) return `<h2>${esc(t('planTitle'))}</h2><p class="small muted">${esc(t('planNone'))}</p><button class="btn" id="planBtn">${esc(t('planSet'))}</button>`;
+  const per = Math.ceil(6236 / p.days);
+  let dayN = 1, k = p.start, read = 0;
+  while (k < dayKey()) { read += S.daily[k]?.ayahs || 0; k = addDays(k, 1); dayN++; }
+  read += S.daily[dayKey()]?.ayahs || 0;
+  const expected = Math.min(6236, per * (dayN - 1)), diff = read - expected;
+  const pct = Math.min(100, (read / 6236) * 100);
+  return `<div class="row"><h2>${esc(t('planTitle'))}</h2><span class="spacer"></span><span class="pill gold">${esc(t('planDay', { a: fmtNum(Math.min(dayN, p.days), L), b: fmtNum(p.days, L) }))}</span></div>
+    <div class="stat"><b>${fmtNum(read, L)} <span class="muted" style="font-size:15px">/ ${fmtNum(6236, L)}</span></b></div>
+    <div class="meter" style="margin:8px 0"><i style="width:${pct.toFixed(1)}%"></i></div>
+    <p class="small" style="color:${diff >= 0 ? 'var(--ok)' : 'var(--bad)'}">${esc(diff > 0 ? t('planAhead', { n: fmtNum(diff, L) }) : diff < 0 ? t('planBehind', { n: fmtNum(-diff, L) }) : t('planOn'))} · ${esc(t('todayGoal'))}: ${fmtNum(per, L)}</p>
+    <button class="btn" id="planBtn">${esc(t('editGoal'))}</button>`;
+}
+function weakHtml(S, idx, L) {
+  const by = {};
+  for (const m of Object.values(S.mistakes)) { if (!m.s) continue; const k = m.s + ':' + m.a; by[k] = (by[k] || 0) + m.n; }
+  const top = Object.entries(by).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  if (!top.length) return `<p class="muted">—</p>`;
+  return `<div class="grid" style="gap:8px">${top.map(([k, n]) => { const [s, a] = k.split(':').map(Number); return `<div class="row"><span class="sname" style="font-size:20px">${esc(idx[s - 1].name)}</span><span class="muted small">${esc(t('ayah'))} ${fmtNum(a, L)} · ×${fmtNum(n, L)}</span><span class="spacer"></span><button class="btn" data-weak="${k}">${esc(t('fixNow'))}</button></div>`; }).join('')}</div>`;
+}
+async function pactCard(root, L) {
+  if (!social.configured()) return;
+  const me = await social.init(); if (!me) return;
+  try {
+    const p = (await social.myPacts()).find(x => x.paired); if (!p) return;
+    const s = await social.status(p.id);
+    const mine = s.a.id === s.me ? 'a' : 'b', other = mine === 'a' ? 'b' : 'a', td = s.calendar.at(-1) || {};
+    const box = root.querySelector('#pactCard'); if (!box) return;
+    box.innerHTML = `<a class="card row" href="#friends" style="margin-top:16px;text-decoration:none;color:inherit;gap:18px">
+      <div class="streak" style="font-size:48px">${fmtNum(s.streak, L)}</div>
+      <div style="flex:1"><b>${esc(t('sharedStreak'))}</b><div class="small muted">${esc(t('you'))}: ${td[mine]?.done ? '✓' : fmtNum(td[mine]?.ayahs || 0, L) + '/' + fmtNum(s.wird, L)} · ${esc(s[other]?.name || t('friend'))}: ${td[other]?.done ? '✓' : esc(t('wirdNotYet'))}</div></div></a>`;
+  } catch {}
 }

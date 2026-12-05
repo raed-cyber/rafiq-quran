@@ -9,8 +9,10 @@ import listen from './views/listen.js';
 import recite from './views/recite.js';
 import memorize from './views/memorize.js';
 import stats from './views/stats.js';
+import friends from './views/friends.js';
+import * as social from './social.js';
 
-const VIEWS = { home, mushaf, listen, recite, memorize, stats };
+const VIEWS = { home, mushaf, listen, recite, memorize, stats, friends };
 const view = $('#view');
 let current = null, cleanup = null, params = {};
 export const app = { index: null, params: () => params, go, rerender: () => show(current, true) };
@@ -42,11 +44,13 @@ async function show(name, force) {
   params = {};
 }
 
-// theme (reader's night mode) — independent from the host's light/dark
-function applyNight() {
-  document.documentElement.classList.toggle('night', !!store.get().settings.night);
-}
-$('#nightBtn').onclick = () => { store.update(s => { s.settings.night = !s.settings.night; }); applyNight(); };
+// Light/dark follows the device setting (CSS light-dark()); this only keeps the
+// browser UI colour in step and re-renders charts when the device theme flips.
+const mq = matchMedia('(prefers-color-scheme: dark)');
+const themeMeta = Object.assign(document.createElement('meta'), { name: 'theme-color' });
+document.head.appendChild(themeMeta);
+const applyTheme = () => { themeMeta.content = mq.matches ? '#0b1612' : '#f6f8f5'; };
+mq.addEventListener?.('change', applyTheme);
 $('#langBtn').onclick = () => { setLang(getLang() === 'ar' ? 'en' : 'ar'); show(current, true); };
 $('#modalClose').onclick = closeModal;
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
@@ -66,8 +70,12 @@ setInterval(() => {
 }, 15000);
 
 applyLang();
-applyNight();
+applyTheme();
 show(location.hash.slice(1) || 'home');
-store.connect().then(() => { applyNight(); if (current === 'home' || current === 'stats') show(current, true); });
+store.connect().then(() => { if (current === 'home' || current === 'stats') show(current, true); });
+// shared wird: report reading and watch for alerts while the site is open
+const alertText = (kind, arg) => kind === 'friendDone' ? t('alertFriend', { name: arg || t('friend') }) : kind === 'meDone' ? t('alertMe') : t('alertMakeup', { m: arg });
+const socialTick = async () => { await social.autoReport(); await social.watch((k, a) => { const m = alertText(k, a); toast(m, 6000); return m; }); };
+social.init().then(p => { if (p) { socialTick(); setInterval(socialTick, 90000); } });
 window.addEventListener('error', e => console.error(e.error || e.message));
 export { toast };

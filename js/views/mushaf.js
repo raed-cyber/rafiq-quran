@@ -4,7 +4,7 @@ import * as store from '../store.js';
 import { getSurah, getAll, JUZ, juzOf } from '../data.js';
 import { searchKey, norm } from '../arabic.js';
 import { player } from '../audio.js';
-import { sName, surahById } from './common.js';
+import { sName, surahById, showSimilar } from './common.js';
 
 const PAGE = 20; // ayahs per screen page inside a surah
 let listTab = 'surahs';
@@ -174,6 +174,7 @@ function ayahMenu(s, a, d, meta, app) {
       <button class="btn" data-k="save">${esc(t('savePos'))}</button>
       <button class="btn" data-k="rec">${ICON.mic}${esc(t('navRecite'))}</button>
       <button class="btn" data-k="mem">${ICON.star}${esc(t('navMemorize'))}</button>
+      <button class="btn" data-k="sim">${esc(t('similarTitle'))}</button>
       <button class="btn" data-k="copy">${esc(t('copy'))}</button>
     </div>`, m => {
     m.onclick = e => {
@@ -182,6 +183,7 @@ function ayahMenu(s, a, d, meta, app) {
       if (k === 'save') { store.update(st => { st.last = { s, a, t: Date.now() }; }); toast(t('savedPos')); closeModal(); }
       if (k === 'rec') { closeModal(); app.go('recite', { s, from: a, to: Math.min(d.verses.length, a + 4) }); }
       if (k === 'mem') { closeModal(); app.go('memorize', { s, from: a, to: Math.min(d.verses.length, a + 4) }); }
+      if (k === 'sim') showSimilar(app.index, s, a, (s2, a2) => app.go('mushaf', { s: s2, a: a2 }));
       if (k === 'copy') navigator.clipboard?.writeText(`${v.text} [${meta.name}: ${a}]`).then(() => toast(t('copied')), () => toast('—'));
     };
   });
