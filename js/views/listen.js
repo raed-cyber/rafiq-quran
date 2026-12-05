@@ -19,7 +19,7 @@ export default async function listen(root, p, app) {
     <p class="sub">${esc(t('audioSrc'))}</p>
     <div class="grid g2">
       <div class="card player">
-        <label class="f">${esc(t('reciter'))}<select id="rc">${RECITERS.map(r => `<option value="${r.id}"${r.id === S.reciter ? ' selected' : ''}>${esc(L === 'ar' ? r.ar : r.en)}</option>`).join('')}</select></label>
+        <label class="f">${esc(t('reciter'))}<select id="rc">${[...RECITERS].sort((a, b) => (L === 'ar' ? a.ar.localeCompare(b.ar, 'ar') : a.en.localeCompare(b.en))).map(r => `<option value="${r.id}"${r.id === S.reciter ? ' selected' : ''}>${esc(L === 'ar' ? r.ar : r.en)}</option>`).join('')}</select></label>
         <label class="f">${esc(t('selectSurah'))}<select id="ss">${surahOptions(idx, sel.s)}</select></label>
         <div class="grid g2" style="gap:10px">
           <label class="f">${esc(t('fromAyah'))}<select id="fa"></select></label>
