@@ -1,0 +1,31 @@
+name: recitation-accuracy
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tests/accuracy/**', 'js/recite/**', 'js/arabic.js']
+jobs:
+  accuracy:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[accuracy]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/cache@v4
+        with:
+          path: |
+            tests/accuracy/cache
+            tests/accuracy/node_modules/@huggingface/transformers/.cache
+          key: acc-${{ hashFiles('tests/accuracy/cases.mjs') }}
+      - working-directory: tests/accuracy
+        run: |
+          npm install --no-audit --no-fund
+          rm -f out/transcripts.json
+          node transcribe.mjs
+          node evaluate.mjs
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add tests/accuracy/out && git commit -m "accuracy results [skip ci]" && git pull --rebase && git push

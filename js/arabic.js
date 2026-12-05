@@ -1,20 +1,31 @@
-// Arabic text normalization and recitation-vs-reference word alignment.
-// Speech-to-text returns plain (undiacritized, imla'i) Arabic while the
-// reference is Uthmani script, so matching is done on a normalized skeleton
-// with fuzzy word similarity. This detects forgotten / swapped / skipped
-// words; it does not judge tajweed.
+// Arabic text utilities shared by the browser and the Node accuracy tests.
+// The reference is Uthmani script; recognizers return plain or partly
+// diacritized Arabic. Everything is compared on normalized letter skeletons so
+// that diacritics, Uthmani spelling and tajweed elongation never count as errors.
 
 const DIAC = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
+
 export function norm(w) {
   return String(w)
     .replace(DIAC, '')
-    .replace(/[ٱآأإٲٳ]/g, 'ا') // alef forms
+    .replace(/[ٱآأإٲٳ]/g, 'ا') // alef forms (wasl, madda, hamza)
     .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
     .replace(/[ىی]/g, 'ي').replace(/ة/g, 'ه')
     .replace(/ء/g, '')
-    .replace(/[^ء-ي]/g, '');
+    .replace(/[^ء-ي]/g, '')
+    // madd: a recognizer may write a stretched vowel as repeated letters
+    .replace(/([اوي])\1+/g, '$1')
+    .replace(/(.)\1{2,}/g, '$1$1');
 }
-const noAlef = s => s[0] + s.slice(1).replace(/\u0627/g, '');
+
+// Long vowels removed (except a leading letter): Uthmani "ٱلصَّلَوٰة" and
+// imla'i "الصلاة" share the skeleton "الصله"→"لصله". Used only to soften a
+// verdict to "unclear", never to accept a word as correct.
+export function skel(s) {
+  if (!s) return s;
+  return s[0] + s.slice(1).replace(/[اوي]/g, '');
+}
+const noAlef = s => (s ? s[0] + s.slice(1).replace(/ا/g, '') : s);
 
 function lev(a, b) {
   if (a === b) return 0;
@@ -29,20 +40,57 @@ function lev(a, b) {
   }
   return prev[n];
 }
+const ratio = (a, b) => (a && b ? 1 - lev(a, b) / Math.max(a.length, b.length) : 0);
+
+// Similarity of two normalized words in [0, 1].
 export function sim(a, b) {
   if (!a || !b) return 0;
   if (a === b) return 1;
-  const s1 = 1 - lev(a, b) / Math.max(a.length, b.length);
-  const a2 = noAlef(a), b2 = noAlef(b);
-  const s2 = a2 && b2 ? 1 - lev(a2, b2) / Math.max(a2.length, b2.length) : 0;
-  // words that differ only by a leading "و" / "ف" conjunction count as near-matches
-  return Math.max(s1, s2 - 0.02);
+  return Math.max(ratio(a, b), ratio(noAlef(a), noAlef(b)) - 0.02);
 }
-export const MATCH = 0.72;
 
-// Split verses into display words; pause marks that stand alone are glued
-// to the previous word so every displayed word has comparable letters.
-export function tokenize(verses) {
+// Orthography-aware edit distance. Differences that are only spelling
+// conventions cost 0: an inserted/removed alef (Uthmani dagger alef vs. written
+// alef), و↔ا and ي↔ا (الصلوة/الصلاة، موسى), final ت↔ه (رحمت/رحمه).
+// Every other letter change costs 1 — a different consonant is a different word.
+const FREE_SUB = new Set(['\u0648\u0627', '\u0627\u0648', '\u064A\u0627', '\u0627\u064A']);
+export function wdist(a, b) {
+  const m = a.length, n = b.length;
+  const D = [];
+  for (let i = 0; i <= m; i++) { D.push(new Array(n + 1).fill(0)); }
+  const dc = c => (c === '\u0627' ? 0 : 1);
+  for (let i = 1; i <= m; i++) D[i][0] = D[i - 1][0] + dc(a[i - 1]);
+  for (let j = 1; j <= n; j++) D[0][j] = D[0][j - 1] + dc(b[j - 1]);
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    const x = a[i - 1], y = b[j - 1];
+    let sc = x === y || FREE_SUB.has(x + y) ? 0 : 1;
+    if (sc && i === m && j === n && ((x === '\u062A' && y === '\u0647') || (x === '\u0647' && y === '\u062A'))) sc = 0;
+    D[i][j] = Math.min(D[i - 1][j] + dc(x), D[i][j - 1] + dc(y), D[i - 1][j - 1] + sc);
+  }
+  return D[m][n];
+}
+// Verdict for one reference word vs one heard word: 'same' | 'near' | 'diff'
+export function compare(ref, heard) {
+  if (!ref || !heard || heard === '#') return 'diff';
+  const d = wdist(ref, heard);
+  if (d === 0) return 'same';
+  const L = Math.max(skel(ref).length, 2);
+  return d === 1 || d / L < 0.3 ? 'near' : 'diff';
+}
+
+// Huruf muqatta'at: verses that open with separated letters. The recognizer may
+// write them joined ("الم") or spelled out ("الف لام ميم"); both are accepted.
+const MUQ = new Set(['2:1', '3:1', '7:1', '10:1', '11:1', '12:1', '13:1', '14:1', '15:1', '19:1', '20:1', '26:1', '27:1', '28:1', '29:1', '30:1', '31:1', '32:1', '36:1', '38:1', '40:1', '41:1', '42:1', '42:2', '43:1', '44:1', '45:1', '46:1', '50:1', '68:1']);
+const LETTER_NAMES = { 'ا': 'الف', 'ل': 'لام', 'م': 'ميم', 'ص': 'صاد', 'ر': 'را', 'ك': 'كاف', 'ه': 'ها', 'ي': 'يا', 'ع': 'عين', 'ط': 'طا', 'س': 'سين', 'ح': 'حا', 'ق': 'قاف', 'ن': 'نون' };
+function muqAlts(n) {
+  const names = [...n].map(c => LETTER_NAMES[c]);
+  if (names.some(x => !x)) return null;
+  return [n, names.map(norm).join('')];
+}
+
+// Split verses into display words. Stand-alone pause marks are glued to the
+// previous word. s = surah number (needed to recognise muqatta'at).
+export function tokenize(verses, s = 0) {
   const out = [];
   for (const v of verses) {
     let i = 0;
@@ -50,62 +98,18 @@ export function tokenize(verses) {
       if (!raw) continue;
       const n = norm(raw);
       if (!n) { if (out.length && out[out.length - 1].a === v.id) out[out.length - 1].text += ' ' + raw; continue; }
-      out.push({ a: v.id, i: i++, text: raw, n });
+      const tok = { a: v.id, i, text: raw, n };
+      if (i === 0 && MUQ.has(`${s}:${v.id}`) && /ٓ/.test(raw)) { const alts = muqAlts(n); if (alts) { tok.alts = alts; tok.muq = true; } }
+      out.push(tok); i++;
     }
   }
   return out;
 }
-export const hypWords = txt => String(txt).split(/\s+/).map(norm).filter(Boolean);
 
-// Align reference words with heard words.
-// live=true: reference words after the last aligned point are "pending".
-export function align(ref, hyp, live = false) {
-  const n = ref.length, m = hyp.length, W = m + 1;
-  const D = new Float32Array((n + 1) * W), B = new Uint8Array((n + 1) * W);
-  const DEL = 1, INS = 0.55;
-  const pc = s => (s >= MATCH ? (1 - s) * 0.5 : 1.05);
-  for (let j = 1; j <= m; j++) { D[j] = j * INS; B[j] = 2; }
-  for (let i = 1; i <= n; i++) { D[i * W] = i * DEL; B[i * W] = 1; }
-  for (let i = 1; i <= n; i++) {
-    const r = ref[i - 1].n;
-    for (let j = 1; j <= m; j++) {
-      let best = D[(i - 1) * W + j - 1] + pc(sim(r, hyp[j - 1])) + i * 1e-4, bt = 3;
-      const del = D[(i - 1) * W + j] + DEL; if (del < best) { best = del; bt = 1; }
-      const ins = D[i * W + j - 1] + INS; if (ins < best) { best = ins; bt = 2; }
-      if (j > 1) { // one reference word heard as two (e.g. "يايها" → "يا ايها")
-        const sm = sim(r, hyp[j - 2] + hyp[j - 1]); const c = D[(i - 1) * W + j - 2] + pc(sm) + 0.1; if (sm >= MATCH && c < best) { best = c; bt = 4; }
-      }
-      if (i > 1) { // two reference words heard as one
-        const sm = sim(ref[i - 2].n + r, hyp[j - 1]); const c = D[(i - 2) * W + j - 1] + pc(sm) + 0.1; if (sm >= MATCH && c < best) { best = c; bt = 5; }
-      }
-      D[i * W + j] = best; B[i * W + j] = bt;
-    }
-  }
-  let endI = n;
-  if (live) { // allow the recitation to stop anywhere
-    let bc = Infinity;
-    for (let i = 0; i <= n; i++) { const c = D[i * W + m] - i * 0.001; if (c <= bc) { bc = c; endI = i; } }
-  }
-  const res = ref.map(() => ({ st: live ? 'pend' : 'miss', heard: '' }));
-  const extra = [];
-  let i = endI, j = m;
-  while (i > 0 || j > 0) {
-    const bt = i === 0 ? 2 : j === 0 ? 1 : B[i * W + j];
-    if (bt === 3) { const s = sim(ref[i - 1].n, hyp[j - 1]); res[i - 1] = { st: s >= MATCH ? 'ok' : 'bad', heard: hyp[j - 1] }; i--; j--; }
-    else if (bt === 4) { const h = hyp[j - 2] + ' ' + hyp[j - 1]; res[i - 1] = { st: sim(ref[i - 1].n, hyp[j - 2] + hyp[j - 1]) >= MATCH ? 'ok' : 'bad', heard: h }; i--; j -= 2; }
-    else if (bt === 5) { const ok = sim(ref[i - 2].n + ref[i - 1].n, hyp[j - 1]) >= MATCH ? 'ok' : 'bad'; res[i - 1] = { st: ok, heard: hyp[j - 1] }; res[i - 2] = { st: ok, heard: hyp[j - 1] }; i -= 2; j--; }
-    else if (bt === 1) { res[i - 1] = { st: 'miss', heard: '' }; i--; }
-    else { extra.push(hyp[j - 1]); j--; }
-  }
-  const total = n, ok = res.filter(r => r.st === 'ok').length;
-  return {
-    words: res, extra: extra.reverse(), total, ok,
-    bad: res.filter(r => r.st === 'bad').length,
-    miss: res.filter(r => r.st === 'miss').length,
-    reached: endI,
-    score: total ? Math.round((ok / total) * 100) : 0
-  };
+// Recognizer output → comparable tokens. Digits / Latin are kept as "#" tokens:
+// they can never match, and are reported as unclear, not as mistakes.
+export function hypWords(txt) {
+  return String(txt).split(/\s+/).filter(Boolean).map(w => (/[0-9٠-٩a-zA-Z]/.test(w) && !/[ء-ي]/.test(w) ? '#' : norm(w))).filter(Boolean);
 }
 
-// Plain-text search key for a verse (diacritics removed, spaces kept).
 export const searchKey = s => String(s).split(/\s+/).map(norm).filter(Boolean).join(' ');
