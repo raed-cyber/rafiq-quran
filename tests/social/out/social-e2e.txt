@@ -1,0 +1,24 @@
+PASS anonymous sign-in 
+PASS anonymous sign-in 
+PASS anonymous sign-in 
+PASS invite created 513F7A
+PASS own invite rejected 
+PASS friend joined 
+PASS third person rejected 
+PASS partial progress not done {"day":"2026-12-05","a":{"ayahs":3,"done":false,"late":null,"made_up":false},"b":null}
+PASS A done, streak still 0 until both 
+PASS both done → streak 1 streak=1
+PASS make-up before start rejected 
+PASS stranger cannot log 
+PASS stranger cannot read status 
+PASS direct insert blocked permission denied for table pact_days
+PASS direct update blocked permission denied for table pact_days
+PASS stranger sees no rows 
+PASS member sees both rows 
+PASS absurd amount rejected 
+PASS second device linked to same profile 
+PASS linked device sees the pact 
+PASS link code single-use 
+PASS server decides the day 2026-12-05 @ 2026-12-05T10:27:26.831406+00:00
+PASS pact removed for both 
+ALL PASSED
