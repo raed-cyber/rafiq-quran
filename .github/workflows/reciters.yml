@@ -1,0 +1,23 @@
+name: verify-reciters
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tests/reciters.txt']
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          : > tests/reciters-verified.txt
+          while read r; do
+            [ -z "$r" ] && continue
+            a=$(curl -s -o /dev/null -w "%{http_code}" -I "https://everyayah.com/data/$r/001001.mp3")
+            b=$(curl -s -o /dev/null -w "%{http_code}" -I "https://everyayah.com/data/$r/114006.mp3")
+            c=$(curl -s -o /dev/null -w "%{http_code}" -I "https://everyayah.com/data/$r/002255.mp3")
+            echo "$r $a $b $c" >> tests/reciters-verified.txt
+          done < tests/reciters.txt
+          cat tests/reciters-verified.txt
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add tests/reciters-verified.txt && git commit -m "verified reciter folders [skip ci]" && git pull --rebase && git push
