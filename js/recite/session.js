@@ -70,12 +70,42 @@ export class Session {
     if (reanalyze) await this.reanalyze(budgetSec);
     return this.result(false);
   }
+  // First pass: a word cut by a pause (long madd, breath) ends up split across
+  // two segments — read the two neighbouring segments together as one.
+  async #joins(budgetSec) {
+    const res = this.result(false); let spent = 0;
+    const doubt = new Set();
+    res.words.forEach((w, k) => {
+      if (w.st !== 'unclear' && w.st !== 'err') return;
+      for (let q = k; q >= 0; q--) if (res.al.ops[q].hj.length) { doubt.add(res.hyp[res.al.ops[q].hj.at(-1)].seg); break; }
+      for (let q = k; q < res.words.length; q++) if (res.al.ops[q].hj.length) { doubt.add(res.hyp[res.al.ops[q].hj[0]].seg); break; }
+    });
+    const tried = new Set();
+    for (const k of [...doubt].sort((a, b) => a - b)) {
+      for (const a of [k - 1, k]) {
+        const b = a + 1, A = this.segs[a], Bs = this.segs[b];
+        if (!A || !Bs || tried.has(a) || A.joined || Bs.joined) continue;
+        const dur = Bs.end - A.start;
+        if (Bs.start - A.end > 1.2 || dur > 22 || spent + dur > budgetSec) continue;
+        tried.add(a); spent += dur;
+        const jt = dedupeLoops(await this.transcribe(this.join(A.audio, Bs.audio)));
+        const before = this.result(false).counts;
+        const [ta, tb, wa, wb] = [A.text, Bs.text, A.weak, Bs.weak];
+        A.text = jt; Bs.text = ''; A.weak = false; Bs.weak = false;
+        const after = this.result(false).counts;
+        const better = after.ok > before.ok || (after.ok === before.ok && after.err + after.unclear < before.err + before.unclear);
+        if (better) { A.joined = Bs.joined = true; A.alt = ta + ' ' + tb; }
+        else { A.text = ta; Bs.text = tb; A.weak = wa; Bs.weak = wb; }
+      }
+    }
+  }
   // Re-analysis of unclear audio: segments that hold unclear / doubtful words,
   // or that produced too little text for their speech, are split at their
   // quietest middle point and transcribed again in halves (Whisper tends to
   // drop words in long or breathy segments). The new reading is adopted only
   // if it explains more of the expected text — never by guessing words.
   async reanalyze(budgetSec = 120) {
+    await this.#joins(Math.min(40, budgetSec));
     let res = this.result(false), spent = 0;
     const bad = new Set();
     res.words.forEach((w, k) => {
@@ -98,7 +128,7 @@ export class Session {
     for (const k of [...bad].sort((a, b) => a - b)) {
       const s = this.segs[k];
       const dur = s.end - s.start;
-      if (s.re || dur < 1.6 || spent + dur > budgetSec) continue;
+      if (s.re || s.joined || dur < 1.6 || spent + dur > budgetSec) continue;
       spent += dur;
       const [a, b] = this.split(s.audio);
       const ta = dedupeLoops(await this.transcribe(a)), tb = dedupeLoops(await this.transcribe(b));
