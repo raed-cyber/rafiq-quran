@@ -34,7 +34,8 @@ export function align(ref, hyp, live = false) {
     const r = ref[i - 1], maxK = r.alts ? 6 : 3;
     for (let j = 1; j <= m; j++) {
       let best = D[(i - 1) * W + j - 1] + pc(simRef(r, hyp[j - 1].w)) + i * 1e-4, bt = 3, bk = 1;
-      const del = D[(i - 1) * W + j] + DEL; if (del < best) { best = del; bt = 1; }
+      // a skipped passage is one contiguous gap: opening a new gap costs a little more
+      const del = D[(i - 1) * W + j] + DEL + (B[(i - 1) * W + j] === 1 ? 0 : 0.02); if (del < best) { best = del; bt = 1; }
       const ins = D[i * W + j - 1] + INS; if (ins < best) { best = ins; bt = 2; }
       // one reference word heard as k pieces ("يايها" → "يا ايها", "الم" → "الف لام ميم")
       let cat = hyp[j - 1].w;

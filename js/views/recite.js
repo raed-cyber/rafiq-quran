@@ -194,8 +194,9 @@ export default async function recite(root, p, app) {
     await mic?.stop();
     if (!session) { busy = false; return; }
     try {
-      const r = await session.finish({ reanalyze: true });
+      const r = await session.finish({ reanalyze: true, budgetSec: 45 });
       finishWith(r, 'model');
+      const st = $('#st', root); if (st) st.textContent = t('start');
     } catch (e) { console.error(e); sm(`<div class="notice err">${esc(t('sttError'))}</div>`); }
     busy = false;
   }
@@ -203,6 +204,8 @@ export default async function recite(root, p, app) {
   // ---------- results ----------
   function finishWith(res, eng) {
     last = res; paint(res, false);
+    // diagnostics for the automated browser test (no audio, text only)
+    window.__lastRecite = { segs: (res.segs || []).map(s => ({ start: s.start, end: s.end, text: s.text, alt: s.alt })), words: res.words.map((w, k) => ({ ref: ref[k].text, ...w })) };
     const c = res.counts;
     if (!res.reached) { toast(t('heardEmpty')); return; }
     const errs = [];

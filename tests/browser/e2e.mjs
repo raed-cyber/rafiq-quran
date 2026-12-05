@@ -56,8 +56,9 @@ async function run(name, list, surah, from, to, viewport) {
   const totalSec = (Date.now() - t1) / 1000;
   const states = await page.$$eval('#words .w', els => els.map(e => ({ w: e.textContent, c: e.className.replace('w ', '') })));
   const score = await page.textContent('.score');
+  const diag = await page.evaluate(() => window.__lastRecite);
   await page.screenshot({ path: `out/${name}.png`, fullPage: true });
-  results.push({ name, surah, from, to, audioSec: +dur.toFixed(1), modelLoadSec: +loadSec.toFixed(1), stopToResultSec: +(totalSec - dur - 1).toFixed(1), score, liveOkBeforeStop: liveStates.filter(c => c.includes('ok')).length, states, errors: logs.filter(l => /error/i.test(l)).slice(0, 10) });
+  results.push({ name, surah, from, to, audioSec: +dur.toFixed(1), modelLoadSec: +loadSec.toFixed(1), stopToResultSec: +(totalSec - dur - 1).toFixed(1), score, liveOkBeforeStop: liveStates.filter(c => c.includes('ok')).length, states, diag, errors: logs.filter(l => /error/i.test(l)).slice(0, 10) });
   await browser.close();
 }
 
