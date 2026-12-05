@@ -5,8 +5,8 @@
   "from": 1,
   "to": 4,
   "audioSec": 17.6,
-  "modelLoadSec": 2.6,
-  "stopToResultSec": 3.9,
+  "modelLoadSec": 3.5,
+  "stopToResultSec": 3.4,
   "score": "١٠٠%",
   "liveOkBeforeStop": 10,
   "states": [
@@ -185,8 +185,8 @@
   "from": 1,
   "to": 6,
   "audioSec": 36.1,
-  "modelLoadSec": 2.5,
-  "stopToResultSec": 15.4,
+  "modelLoadSec": 2.8,
+  "stopToResultSec": 14.9,
   "score": "٨٩%",
   "liveOkBeforeStop": 10,
   "states": [
@@ -280,7 +280,7 @@
      "start": 22.86,
      "end": 33.39,
      "text": "ثُمَّ كَلَّا سَيَحْلَمُونَ أَلَمْ نَجْعَلِ الْأَرْضَ مِهَادًا",
-     "alt": "ثُمَّ كَلَّا سَيَحْلَمُونَ أَلَمْ نَجْعَلِ الْأَرْضَ مِهَادَهُمْ"
+     "alt": "ثُمَّ كَلَّا سَيَحْلَمُونَ أَلَمْ نَجْعَلِ الْأَرْضَ مِهَادًا"
     }
    ],
    "words": [
@@ -402,7 +402,7 @@
   "from": 1,
   "to": 4,
   "audioSec": 14.7,
-  "modelLoadSec": 2.3,
+  "modelLoadSec": 2.8,
   "stopToResultSec": 8.4,
   "score": "٧٣%",
   "liveOkBeforeStop": 0,
@@ -578,8 +578,8 @@
   "from": 1,
   "to": 7,
   "audioSec": 50.6,
-  "modelLoadSec": 2.3,
-  "stopToResultSec": 32,
+  "modelLoadSec": 2.9,
+  "stopToResultSec": 31.3,
   "score": "٩٣%",
   "liveOkBeforeStop": 22,
   "states": [
