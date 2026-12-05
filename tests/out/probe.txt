@@ -1,0 +1,180 @@
+== omartariq612/whisper-tiny-ar-quran-onnx
+onnx/decoder_model.onnx 118392447
+onnx/decoder_model_bnb4.onnx 85958346
+onnx/decoder_model_fp16.onnx 59290715
+onnx/decoder_model_int8.onnx 110046212
+onnx/decoder_model_merged.onnx 118603565
+onnx/decoder_model_merged_bnb4.onnx 86174149
+onnx/decoder_model_merged_fp16.onnx 59504434
+onnx/decoder_model_merged_int8.onnx 110297964
+onnx/decoder_model_merged_q4.onnx 86763437
+onnx/decoder_model_merged_quantized.onnx 110297964
+onnx/decoder_model_merged_uint8.onnx 110297994
+onnx/decoder_model_q4.onnx 86547922
+onnx/decoder_model_quantized.onnx 110046212
+onnx/decoder_model_uint8.onnx 110046242
+onnx/decoder_with_past_model.onnx 113659112
+onnx/decoder_with_past_model_bnb4.onnx 85278811
+onnx/decoder_with_past_model_fp16.onnx 56921088
+onnx/decoder_with_past_model_int8.onnx 108843838
+onnx/decoder_with_past_model_q4.onnx 85794707
+onnx/decoder_with_past_model_quantized.onnx 108843838
+onnx/decoder_with_past_model_uint8.onnx 108843860
+onnx/encoder_model.onnx 32893110
+onnx/encoder_model_bnb4.onnx 8566569
+onnx/encoder_model_fp16.onnx 16476545
+onnx/encoder_model_int8.onnx 10082330
+onnx/encoder_model_q4.onnx 9008785
+onnx/encoder_model_quantized.onnx 10082344
+onnx/encoder_model_uint8.onnx 10082344
+  onnx 0
+  .gitattributes 1519
+  added_tokens.json 34604
+  config.json 2258
+  generation_config.json 3837
+  merges.txt 493869
+  normalizer.json 52666
+  preprocessor_config.json 339
+  quantize_config.json 9304
+  special_tokens_map.json 2194
+  tokenizer.json 2480466
+  tokenizer_config.json 282683
+  vocab.json 1036584
+== iqbalaesthetic/Basira
+onnx/decoder_model_merged_fp16.onnx 157661080
+onnx/decoder_model_merged_q4.onnx 140041318
+onnx/decoder_model_merged_quantized.onnx 79409343
+onnx/encoder_model_fp16.onnx 41314374
+onnx/encoder_model_q4.onnx 18754220
+onnx/encoder_model_quantized.onnx 23186936
+  onnx 0
+  .gitattributes 1519
+  README.md 1712
+  added_tokens.json 34604
+  config.json 1247
+  generation_config.json 304
+  merges.txt 493869
+  normalizer.json 52666
+  preprocessor_config.json 356
+  special_tokens_map.json 2194
+  tokenizer.json 2480466
+  tokenizer_config.json 282683
+  vocab.json 835550
+== aaqibhabib/whisper-base-ar-quran-onnx
+onnx/decoder_model_merged.onnx 314582749
+onnx/decoder_model_merged_fp16.onnx 157661080
+onnx/decoder_model_merged_quantized.onnx 79409343
+onnx/encoder_model.onnx 82428548
+onnx/encoder_model_fp16.onnx 41312919
+onnx/encoder_model_quantized.onnx 23161017
+  onnx 0
+  .gitattributes 1519
+  added_tokens.json 34604
+  config.json 1247
+  decoder_model.onnx 314415536
+  decoder_model_merged.onnx 314582749
+  decoder_with_past_model.onnx 301802322
+  encoder_model.onnx 82428548
+  generation_config.json 304
+  ggml-model-q5_0.bin 55295433
+  merges.txt 493869
+  normalizer.json 52666
+  preprocessor_config.json 356
+  special_tokens_map.json 2194
+  tokenizer.json 2480466
+  tokenizer_config.json 282683
+  vocab.json 835550
+== onnx-community/whisper-base
+onnx/decoder_model.onnx 208289724
+onnx/decoder_model_bnb4.onnx 121791631
+onnx/decoder_model_fp16.onnx 104396174
+onnx/decoder_model_int8.onnx 53310178
+onnx/decoder_model_merged.onnx 208521528
+onnx/decoder_model_merged_bnb4.onnx 122030467
+onnx/decoder_model_merged_fp16.onnx 104727818
+onnx/decoder_model_merged_int8.onnx 53693315
+onnx/decoder_model_merged_q4.onnx 123602419
+onnx/decoder_model_merged_quantized.onnx 53693315
+onnx/decoder_model_merged_uint8.onnx 53693343
+onnx/decoder_model_q4.onnx 123364015
+onnx/decoder_model_quantized.onnx 53310178
+onnx/decoder_model_uint8.onnx 53310206
+onnx/decoder_with_past_model.onnx 195647494
+onnx/decoder_with_past_model_bnb4.onnx 119960957
+onnx/decoder_with_past_model_fp16.onnx 98035209
+onnx/decoder_with_past_model_int8.onnx 50075136
+onnx/decoder_with_past_model_q4.onnx 121336829
+onnx/decoder_with_past_model_quantized.onnx 50075136
+onnx/decoder_with_past_model_uint8.onnx 50075159
+onnx/encoder_model.onnx 82468078
+onnx/encoder_model_bnb4.onnx 17593091
+onnx/encoder_model_fp16.onnx 41332612
+onnx/encoder_model_int8.onnx 23201297
+onnx/encoder_model_q4.onnx 18772451
+onnx/encoder_model_quantized.onnx 23201314
+onnx/encoder_model_uint8.onnx 23201314
+  onnx 0
+  .gitattributes 1519
+  README.md 551
+  added_tokens.json 34604
+  config.json 2243
+  generation_config.json 3832
+  merges.txt 493869
+  normalizer.json 52666
+  preprocessor_config.json 339
+  quantize_config.json 10126
+  special_tokens_map.json 2194
+  tokenizer.json 2480466
+  tokenizer_config.json 282682
+  vocab.json 1036584
+== Xenova/whisper-base
+onnx/decoder_model.onnx 208304195
+onnx/decoder_model_bnb4.onnx 121779106
+onnx/decoder_model_fp16.onnx 104271798
+onnx/decoder_model_int8.onnx 159408039
+onnx/decoder_model_merged.onnx 208560983
+onnx/decoder_model_merged_bnb4.onnx 122069922
+onnx/decoder_model_merged_fp16.onnx 104742968
+onnx/decoder_model_merged_int8.onnx 53707761
+onnx/decoder_model_merged_q4.onnx 123641874
+onnx/decoder_model_merged_q4f16.onnx 68573265
+onnx/decoder_model_merged_quantized.onnx 53707539
+onnx/decoder_model_merged_uint8.onnx 53707789
+onnx/decoder_model_q4.onnx 123351490
+onnx/decoder_model_q4f16.onnx 68104873
+onnx/decoder_model_quantized.onnx 53309877
+onnx/decoder_model_uint8.onnx 159408067
+onnx/decoder_with_past_model.onnx 195670910
+onnx/decoder_with_past_model_bnb4.onnx 120002734
+onnx/decoder_with_past_model_fp16.onnx 97985286
+onnx/decoder_with_past_model_int8.onnx 156245370
+onnx/decoder_with_past_model_q4.onnx 121378606
+onnx/decoder_with_past_model_q4f16.onnx 66338557
+onnx/decoder_with_past_model_quantized.onnx 50088237
+onnx/decoder_with_past_model_uint8.onnx 156245393
+onnx/encoder_model.onnx 82474863
+onnx/encoder_model_bnb4.onnx 17570314
+onnx/encoder_model_fp16.onnx 41333198
+onnx/encoder_model_q4.onnx 18749674
+onnx/encoder_model_q4f16.onnx 14138124
+onnx/encoder_model_quantized.onnx 23200850
+onnx/encoder_model_uint8.onnx 23132968
+  onnx 0
+  .gitattributes 1477
+  README.md 1160
+  added_tokens.json 2082
+  config.json 2248
+  generation_config.json 3776
+  merges.txt 493869
+  normalizer.json 52666
+  preprocessor_config.json 339
+  quant_config.json 2840
+  quantize_config.json 2840
+  special_tokens_map.json 2194
+  tokenizer.json 2480466
+  tokenizer_config.json 282683
+  vocab.json 1036584
+4.3.2
+HTTP/2 200 
+HTTP/2 200 
+HTTP/2 200 
